@@ -1,0 +1,71 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 23,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "release",
+      "displayName": "Release -O2 -DNDEBUG",
+      "description": "Release build: -O2 -DNDEBUG, LTO and strip enabled",
+      "generator": "Ninja",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_C_FLAGS_RELEASE": "-O2 -DNDEBUG ",
+        "CMAKE_EXE_LINKER_FLAGS": "-s"
+      }
+    },
+    {
+      "name": "release-aggressive",
+      "displayName": "Release aggressive -O3 -DNDEBUG",
+      "description": "Release with -O3 -DNDEBUG, LTO and strip",
+      "generator": "Ninja",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_C_FLAGS_RELEASE": "-O3 -DNDEBUG ",
+        "CMAKE_EXE_LINKER_FLAGS": "-s"
+      }
+    },
+    {
+      "name": "release-x86_64_v3",
+      "displayName": "Release x86_64_v3 -O2 -DNDEBUG -march=x86_64_v3",
+      "description": "Release like -O2 but with -march=x86_64_v3 and -mtune=x86_64_v3",
+      "generator": "Ninja",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_C_FLAGS_RELEASE": "-O2 -DNDEBUG  -march=x86_64_v3 -mtune=x86_64_v3",
+        "CMAKE_EXE_LINKER_FLAGS": "-s"
+      }
+    },
+    {
+      "name": "release-native",
+      "displayName": "Release native -O2 -DNDEBUG -march=native",
+      "description": "Release with -march=native -mtune=native (machine-specific)",
+      "generator": "Ninja",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_C_FLAGS_RELEASE": "-O2 -DNDEBUG  -march=native -mtune=native -DBUILD_NATIVE",
+        "CMAKE_EXE_LINKER_FLAGS": "-s"
+      }
+    },
+    {
+      "name": "debug",
+      "displayName": "Debug -O0 -g",
+      "description": "Debug build: -O0 -g",
+      "generator": "Ninja",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_C_FLAGS_DEBUG": "-O0 -g"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "build-release", "configurePreset": "release" },
+    { "name": "build-release-aggressive", "configurePreset": "release-aggressive" },
+    { "name": "build-release-x86_64_v3", "configurePreset": "release-x86_64_v3" },
+    { "name": "build-release-native", "configurePreset": "release-native" },
+    { "name": "build-debug", "configurePreset": "debug" }
+  ]
+}
