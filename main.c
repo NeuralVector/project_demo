@@ -75,26 +75,21 @@ inline void lock_release_ftx(_Atomic uint32_t *ftx) {
 struct cpu_data {
 	uint16_t cpu_id;
 	uint16_t capacity;
-	uint8_t is_primary; // Added flag: 1 for primary (min usable ID in core), 0
-	                    // for sibling
+	uint8_t is_primary;
 };
 
 static int cmp_priority(const void *a, const void *b) {
 	const struct cpu_data *ca = a;
 	const struct cpu_data *cb = b;
 
-	// Primaries (1) come before siblings (0)
 	if (ca->is_primary != cb->is_primary) {
-		return cb->is_primary - ca->is_primary; // Positive if cb primary and ca
-		                                        // not (cb before ca)
+		return cb->is_primary - ca->is_primary; 
 	}
 
-	// Within group, sort by capacity ascending
 	if (ca->capacity != cb->capacity) {
 		return (ca->capacity > cb->capacity) - (ca->capacity < cb->capacity);
 	}
 
-	// Then by cpu_id ascending
 	return (ca->cpu_id > cb->cpu_id) - (ca->cpu_id < cb->cpu_id);
 }
 
@@ -103,7 +98,7 @@ struct RGB {
 };
 
 struct ColorStop {
-	float position; // 0.0 to 1.0
+	float position;
 	unsigned char r, g, b;
 };
 
@@ -131,18 +126,15 @@ struct RGB gradient_color(float value, float min, float max,
 	if (stop_count < 2)
 		return (struct RGB){0, 0, 0};
 
-	/* Normalize value to 0–1 */
 	float t = (value - min) / (max - min);
 	t = clamp01(t);
 
-	/* Find which two stops we are between */
 	for (int i = 0; i < stop_count - 1; i++) {
 		if (t >= stops[i].position && t <= stops[i + 1].position) {
 
 			float local_t = (t - stops[i].position) /
 			                (stops[i + 1].position - stops[i].position);
 
-			/* Linear interpolation per channel */
 			unsigned char r =
 			    stops[i].r + local_t * (stops[i + 1].r - stops[i].r);
 
@@ -156,7 +148,6 @@ struct RGB gradient_color(float value, float min, float max,
 		}
 	}
 
-	/* Fallback (edge case) */
 	return (struct RGB){stops[stop_count - 1].r, stops[stop_count - 1].g,
 	                    stops[stop_count - 1].b};
 }
@@ -271,31 +262,25 @@ int main(void) {
         for (__typeof__(nproc_usable + 0) i = 0; i < TOTAL_NPROC; ++i) {
             if (CPU_ISSET(i, &cpuset)) {
                 cpulistp->cpu_id = i;
-                // Read capacity
                 snprintf(path, sizeof(path),
                          "/sys/devices/system/cpu/cpu%d/cpu_capacity", i);
                 FILE *fp = fopen(path, "r");
                 fscanf(fp, "%" SCNu16, &cpulistp->capacity);
                 fclose(fp);
-                // Read core_cpus_list to determine if primary
                 snprintf(
                     path_topo, sizeof(path_topo),
                     "/sys/devices/system/cpu/cpu%d/topology/core_cpus_list", i);
                 FILE *fp_topo = fopen(path_topo, "r");
                 if (fp_topo == nullptr) {
-                    // Error handling: assume it exists, or handle as needed
                     perror("Failed to open core_cpus_list");
-                    cpulistp->is_primary = 1; // Default to primary on error
+                    cpulistp->is_primary = 1;
                 } else {
                     fgets(buf, sizeof(buf), fp_topo);
                     fclose(fp_topo);
-                    // Parse buf to find min usable sibling ID
                     uint16_t min_sibling = UINT16_MAX;
                     char *token = strtok(buf, ",");
                     while (token != nullptr) {
-                        // Skip leading/trailing spaces (sscanf handles leading)
                         if (strchr(token, '-')) {
-                            // Range: a-b
                             uint16_t start, end;
                             if (sscanf(token, "%hu-%hu", &start, &end) == 2) {
                                 for (uint16_t j = start; j <= end; ++j) {
@@ -306,7 +291,6 @@ int main(void) {
                                 }
                             }
                         } else {
-                            // Single ID
                             uint16_t j;
                             if (sscanf(token, "%hu", &j) == 1) {
                                 if (CPU_ISSET(j, &cpuset) && j < min_sibling) {
@@ -316,7 +300,6 @@ int main(void) {
                         }
                         token = strtok(nullptr, ",");
                     }
-                    // Set is_primary
                     cpulistp->is_primary = (i == min_sibling) ? 1 : 0;
                 }
                 ++cpulistp;
